@@ -12,7 +12,7 @@ Este documento explica qué hace el sistema, cómo está organizado el código, 
 6. [Programación orientada a objetos](#6-programación-orientada-a-objetos)
 7. [Patrones de diseño](#7-patrones-de-diseño)
 8. [Validaciones implementadas](#8-validaciones-implementadas)
-9. [Cómo ejecutar el proyecto](#9-cómo-ejecutar-el-proyecto)
+9. [Guía de instalación](#9-guía-de-instalación)
 
 ---
 
@@ -475,14 +475,126 @@ Los dos patrones están comentados en el código, en las clases donde se usan.
 | Producto | Precio o cantidad con letras | "El precio y la cantidad deben ser números enteros" |
 | Producto | Precio o cantidad negativos | "El precio y la cantidad no pueden ser negativos" |
 
-## 9. Cómo ejecutar el proyecto
+## 9. Guía de instalación
 
-**Requisitos:** Java 17 o superior, Eclipse, y MySQL o MariaDB si se usa la base local.
+Pasos para ejecutar el proyecto en una computadora nueva. Están pensados para Windows.
 
-1. En Eclipse: **File > Import > General > Existing Projects into Workspace** y seleccionar la carpeta del proyecto.
-2. Verificar que `lib/mysql-connector-j.jar` exista. Si no, descargar *MySQL Connector/J* (versión *Platform Independent*) y copiar el `.jar` con ese nombre.
-3. Elegir la base de datos en `conexion/ConexionBD.java`:
-   - `usarBaseLocal = false`: base remota del profesor.
-   - `usarBaseLocal = true`: base local. Antes hay que ejecutar `base_de_datos.sql` en MySQL o MariaDB.
-4. Ejecutar `principal/Main.java`.
-5. En el login, pulsar **Registrarse** para crear el primer usuario y después iniciar sesión.
+### 9.1 Qué se necesita
+
+| Programa | Versión | Dónde se descarga | ¿Obligatorio? |
+|---|---|---|---|
+| Java JDK | 17 o superior | adoptium.net o microsoft.com/openjdk | Sí |
+| Eclipse IDE for Java Developers | Cualquiera reciente | eclipse.org/downloads | Sí |
+| MySQL Community Server **o** MariaDB | MySQL 8 o MariaDB 10 en adelante | dev.mysql.com/downloads o mariadb.org | Solo si se usa la base local |
+| MySQL Workbench | Cualquiera reciente | dev.mysql.com/downloads/workbench | No, pero facilita crear la base |
+
+El driver de MySQL **no hay que descargarlo**: ya viene en `lib/mysql-connector-j.jar`.
+
+### 9.2 Descargar el proyecto
+
+Cualquiera de estas dos formas:
+
+- **Sin Git:** entrar a https://github.com/tecnossync-crypto/Proyecto-final, pulsar el botón verde **Code > Download ZIP** y descomprimirlo.
+- **Con Git:**
+  ```
+  git clone https://github.com/tecnossync-crypto/Proyecto-final.git
+  ```
+
+### 9.3 Instalar Java
+
+1. Descargar el instalador del JDK para Windows (archivo `.msi`) e instalarlo con las opciones por defecto.
+2. Para comprobarlo, abrir una terminal (PowerShell o Símbolo del sistema) y escribir:
+   ```
+   java -version
+   ```
+   Debe mostrar la versión 17 o superior.
+
+### 9.4 Instalar Eclipse
+
+1. Descargar el **Eclipse Installer** y elegir **Eclipse IDE for Java Developers**.
+2. Al abrirlo por primera vez, pedirá una carpeta de trabajo (*workspace*): se puede dejar la que propone.
+
+### 9.5 Instalar la base de datos (solo para la base local)
+
+Si se va a usar la base remota del profesor, este paso y el siguiente se pueden saltar.
+
+**Con MySQL:**
+1. Descargar **MySQL Community Server** para Windows (instalador `.msi`) e instalarlo.
+2. Durante la instalación o en la configuración que se abre al final, escribir una contraseña para el usuario **root** y **anotarla**: se necesita en el paso siguiente.
+3. Dejar el puerto en **3306** y marcar que MySQL se inicie con Windows.
+
+**Con MariaDB** (alternativa compatible):
+1. Descargar el instalador `.msi` de mariadb.org, o en PowerShell:
+   ```
+   winget install MariaDB.Server
+   ```
+2. Durante la instalación, poner una contraseña para **root**, dejar el puerto en **3306** y marcar que se instale como servicio.
+
+### 9.6 Crear la base de datos local
+
+El archivo `base_de_datos.sql` crea todo de una vez:
+- la base `almacenitlafinal`,
+- las tablas `usuarios` y `productos`,
+- el usuario `almacen`, que es el que usa el programa para conectarse.
+
+Hay que ejecutarlo **con el usuario root**, porque crea otro usuario.
+
+**Opción A, con MySQL Workbench:**
+1. Conectarse a *Local instance* con el usuario root.
+2. **File > Open SQL Script** y elegir `base_de_datos.sql`.
+3. Pulsar el botón del rayo ⚡ (*Execute*).
+
+**Opción B, desde la terminal** (abierta en la carpeta del proyecto):
+
+En PowerShell con MySQL:
+```
+Get-Content base_de_datos.sql | mysql -u root -p
+```
+En PowerShell con MariaDB:
+```
+Get-Content base_de_datos.sql | mariadb -u root -p
+```
+Pedirá la contraseña de root. Si dice que no encuentra `mysql` o `mariadb`, hay que usar la ruta completa; por ejemplo `& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"` (el número cambia según la versión instalada).
+
+Para comprobar que funcionó:
+```
+mysql -u root -p -e "SHOW TABLES FROM almacenitlafinal;"
+```
+Debe mostrar `productos` y `usuarios`.
+
+### 9.7 Abrir el proyecto en Eclipse
+
+1. **File > Import > General > Existing Projects into Workspace** y pulsar **Next**.
+2. En *Select root directory*, elegir la carpeta del proyecto (la que contiene `src` y `lib`) y pulsar **Finish**.
+3. El proyecto `SistemaAlmacen` aparece a la izquierda. No debería mostrar errores en rojo; si los muestra, ver la sección 9.10.
+
+### 9.8 Configurar la conexión: qué hay que cambiar en el código
+
+Todo se configura en un solo archivo: `src/conexion/ConexionBD.java`.
+
+| Situación | Qué cambiar |
+|---|---|
+| Usar la **base local** creada con `base_de_datos.sql` | Dejar `usarBaseLocal = true`. **No hay que cambiar nada más**: el script crea el usuario `almacen` con la misma contraseña que ya tiene el código. |
+| Usar la **base remota** del profesor | Poner `usarBaseLocal = false`. No hace falta instalar MySQL. |
+| Usar **otro usuario** de MySQL (por ejemplo root) en lugar de `almacen` | Cambiar `usuarioLocal` y `claveLocal` por ese usuario y su contraseña. |
+| MySQL instalado en **otro puerto** (no 3306) | Cambiar el número en `urlLocal`, por ejemplo `localhost:3307`. |
+| La base remota cambió de dirección o contraseña | Cambiar `urlRemota`, `usuarioRemoto` y `claveRemota` con los datos nuevos. |
+
+Después de cualquier cambio hay que guardar el archivo (Ctrl + S).
+
+### 9.9 Ejecutar el programa
+
+1. Abrir `src/principal/Main.java`.
+2. Clic derecho > **Run As > Java Application** (o el botón verde ▶).
+3. Se abre el login. Como la base está vacía, pulsar **Registrarse**, crear el primer usuario y después iniciar sesión con él.
+
+### 9.10 Problemas comunes
+
+| Mensaje o síntoma | Causa | Solución |
+|---|---|---|
+| `Communications link failure` | MySQL no está encendido, o la base remota no responde | Encender el servicio de MySQL o MariaDB (en Windows: **Servicios**, buscar *MySQL80* o *MariaDB* y pulsar **Iniciar**). Si se usa la remota, probar con la local. |
+| `Access denied for user 'almacen'@'localhost'` | No se ejecutó `base_de_datos.sql`, o se cambió la contraseña | Ejecutar el script (sección 9.6) o revisar `usuarioLocal` y `claveLocal`. |
+| `Unknown database 'almacenitlafinal'` | No se creó la base | Ejecutar `base_de_datos.sql`. |
+| `No suitable driver found for jdbc:mysql` | Eclipse no encuentra el driver | Revisar que exista `lib/mysql-connector-j.jar`. Si existe: clic derecho en el proyecto > **Build Path > Configure Build Path > Libraries > Add JARs** y elegirlo. |
+| Errores en rojo en todo el proyecto al importarlo | Eclipse no tiene un JDK configurado | **Window > Preferences > Java > Installed JREs > Add** y elegir la carpeta del JDK instalado. |
+| `UnsupportedClassVersionError` u otros errores de versión | Se está usando un Java más viejo que el 17 | Instalar el JDK 17 o superior y seleccionarlo en *Installed JREs*. |

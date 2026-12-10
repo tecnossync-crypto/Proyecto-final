@@ -16,6 +16,8 @@ Proyecto final. Aplicación de escritorio en Java (Swing) con conexión a MySQL.
 - `principal` - clase Main
 
 ## Cómo ejecutarlo
+La guía de instalación completa, paso a paso, está en [DOCUMENTACION.md](DOCUMENTACION.md#9-guía-de-instalación) (sección 9) y en `Documentacion.docx`. Resumen:
+
 1. Importar el proyecto en Eclipse (File > Import > Existing Projects into Workspace).
 2. Copiar el driver de MySQL en la carpeta `lib` con el nombre `mysql-connector-j.jar`.
 3. Ejecutar `principal/Main.java`.
